@@ -355,6 +355,38 @@
   .hud-chip.alert { background: rgba(255,93,115,.18); color: var(--danger); }
   .hud-chip.filter { background: rgba(124,156,255,.16); color: var(--accent); }
 
+  /* ---------- Buscador de vuelos (origen, destino, aerolínea) ---------- */
+  .finder-link { display: flex; align-items: center; gap: 8px; margin: -4px 12px 12px; padding: 9px 12px; width: calc(100% - 24px); border-radius: 12px; border: 1px dashed rgba(124,156,255,.35);
+    background: rgba(124,156,255,.06); color: var(--accent); font: 600 13px Inter, sans-serif; cursor: pointer; text-align: left; }
+  .finder-link:hover { background: rgba(124,156,255,.12); }
+  .finder-link svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; flex-shrink: 0; }
+  .fd-form { display: grid; gap: 10px; }
+  .fd-pair { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+  .fd-pair .fd-stack { display: grid; gap: 10px; }
+  .fd-field { position: relative; }
+  .fd-field label { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 700; margin-bottom: 4px; }
+  .fd-field label span { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--faint); }
+  .fd-field input { width: 100%; height: 44px; border-radius: 12px; border: 1px solid var(--line-strong); background: rgba(255,255,255,.04); color: var(--text); font: 600 15px Inter, sans-serif; padding: 0 12px; outline: none; }
+  .fd-field input:focus { border-color: rgba(124,156,255,.6); background: rgba(124,156,255,.06); }
+  .fd-sug { display: none; position: absolute; left: 0; right: 0; top: 100%; margin-top: 4px; z-index: 10; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--glass-strong); box-shadow: var(--shadow); overflow: hidden; }
+  .fd-sug.show { display: block; }
+  .fd-swap { width: 40px; height: 40px; margin-bottom: 30px; }
+  .fd-go { width: 100%; height: 46px; }
+  .fd-err { color: var(--danger); font-size: 13px; }
+  .frow { display: grid; grid-template-columns: 54px 1fr auto; gap: 4px 10px; align-items: center; padding: 11px 6px; border-bottom: 1px solid var(--line); cursor: pointer; border-radius: 10px; }
+  .frow:hover { background: rgba(255,255,255,.035); }
+  .frow .ft { font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .frow .ft small { display: block; font-size: 11px; font-weight: 700; }
+  .frow .ft svg { width: 22px; height: 22px; fill: var(--plane); }
+  .frow .fm { min-width: 0; }
+  .frow .fm b { font-size: 14px; }
+  .frow .fm .al { color: var(--muted); font-size: 12.5px; }
+  .frow .fm small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .frow .fs { text-align: right; }
+  .frow .fs small { display: block; font-size: 11px; font-weight: 700; margin-top: 2px; }
+  .frow .fs .air { display: block; margin-top: 4px; font-size: 11px; color: var(--plane); font-weight: 700; }
+  .back-link { display: inline-flex; align-items: center; gap: 6px; margin: 14px 18px 0; padding: 6px 10px; border-radius: 9px; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--accent); font: 600 12.5px Inter, sans-serif; cursor: pointer; }
+
   /* ---------- Mobile ---------- */
   @media (max-width: 720px) {
     #topbar { top: 10px; left: 10px; right: 10px; width: auto; max-width: none; }
@@ -391,6 +423,7 @@
     <input id="q" type="text" placeholder="Código de vuelo, p. ej. IB6251, RYR8KQ, EC-MXV" spellcheck="false" />
     <button type="submit" aria-label="Buscar"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </form>
+  <button type="button" class="finder-link" id="btnFinder"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Buscar vuelos por origen, destino o aerolínea</button>
   <div class="suggest" id="suggest"></div>
   <div class="chips" id="chips"></div>
   <div class="hint" id="hint">Escribe el <b>código de vuelo</b> (IATA como <b>IB3166</b> o ICAO como <b>IBE3166</b>) o la <b>matrícula</b> del avión. Activa el <b>tráfico cercano</b> para ver todos los aviones de la zona y pulsa cualquiera para seguirlo.</div>
@@ -544,6 +577,7 @@ const AIRLINES = {
   MS:"MSR", AT:"RAM", ET:"ETH", KQ:"KQA", SA:"SAA", RJ:"RJA", ME:"MEA", GF:"GFA", WY:"OMA", FZ:"FDB", G9:"ABY", SQ:"SIA", CX:"CPA",
   NH:"ANA", JL:"JAL", KE:"KAL", OZ:"AAR", CA:"CCA", MU:"CES", CZ:"CSN", HU:"CHH", QF:"QFA", VA:"VOZ", JQ:"JST", NZ:"ANZ", AI:"AIC",
   "6E":"IGO", UK:"VTI", TG:"THA", MH:"MAS", GA:"GIA", PR:"PAL", BR:"EVA", CI:"CAL", VN:"HVN", VJ:"VJC", AK:"AXM", TR:"TGW",
+  PU:"PUE", E9:"EVE", EB:"PLM", QS:"TVS", "3O":"MAC", AH:"DAH", TU:"TAR",
   FX:"FDX", "5X":"UPS", "3S":"BOX", QY:"BCS", CV:"CLX", BJ:"LBT", "8U":"AAW", SU:"AFL", LG:"LGL", "4Y":"OCN", EN:"DLA", WK:"EDW", "2W":"WLF",
 };
 
@@ -929,7 +963,7 @@ async function findByAlias(q, route, tried, token) {
 }
 let aliasAlts = [];
 
-async function matchOnRoute(route, tried, token) {
+async function matchOnRoute(route, tried, token, max = 8) {
   const O = [route.origin.latitude, route.origin.longitude], D = [route.destination.latitude, route.destination.longitude];
   const total = Math.max(1, haversine(O, D));
   const prefix = String((route.airline && route.airline.icao) || route.callsign_icao || "").slice(0, 3).toUpperCase();
@@ -977,13 +1011,14 @@ async function matchOnRoute(route, tried, token) {
     cands.push({ a, score });
   }
   cands.sort((x, y) => x.score - y.score);
-  const top = cands.slice(0, 8);
+  const top = cands.slice(0, max);
   const routes = await Promise.all(top.map(c => routeInfo(c.a.cs).catch(() => null)));
   if (token !== state.token) return null;
   const same = (x, y) => x && y && ((x.iata_code && x.iata_code === y.iata_code) || (x.icao_code && x.icao_code === y.icao_code));
-  const ok = top.filter((c, i) => { const r = routes[i]; return r && same(r.origin, route.origin) && same(r.destination, route.destination); });
+  const ok = [];
+  top.forEach((c, i) => { const r = routes[i]; if (r && same(r.origin, route.origin) && same(r.destination, route.destination)) ok.push({ a: c.a, r }); });
   if (!ok.length) return null;
-  return { ac: itemToAc(ok[0].a), alts: ok.slice(1, 4).map(c => c.a) };
+  return { ac: itemToAc(ok[0].a), alts: ok.slice(1, 4).map(c => c.a), items: ok };
 }
 
 /* ===================== Seguimiento ===================== */
@@ -1524,6 +1559,9 @@ function renderPanel() {
     <button class="icon-btn" id="btnClose" title="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>`;
 
+  if (finder.results && finder.results.some(r => (r.number || r.cs) === state.query)) {
+    html = `<button class="back-link" id="btnBackFinder">‹ Volver a los resultados</button>` + html;
+  }
   if (state.routeRejected && !state.route) {
     const rr = state.routeRejected;
     html += `<div class="section"><div class="notice show" style="margin:0">La base de rutas indica <b>${esc(rr.origin.iata_code || rr.origin.icao_code)} → ${esc(rr.destination.iata_code || rr.destination.icao_code)}</b> para este indicativo, pero no encaja con la posición y el rumbo del avión, así que no la muestro.${
@@ -1672,6 +1710,7 @@ function renderPanel() {
   on("btnAdbSetup", () => openSetup("adb"));
   on("btnSchedLoad", () => lookupSchedule());
   on("btnSchedRefresh", () => lookupSchedule({ force: true }));
+  on("btnBackFinder", () => openFinder());
   document.querySelectorAll("[data-alt]").forEach(el => el.onclick = () => {
     const alt = state.alts[+el.dataset.alt], q = state.query, route = state.route, others = state.alts.filter(x => x !== alt).concat(state.ac ? [{ cs: (state.ac.flight || "").trim(), hex: state.hex, lat: state.ac.lat, lon: state.ac.lon, alt: acAltFt(state.ac), gs: state.ac.gs, trk: state.ac.track, t: Date.now(), src: "adsb" }] : []);
     if (!alt) return;
@@ -1915,7 +1954,7 @@ async function updateWorld() {
   const base = await v4Server();
   if (!base) { traffic.worldErr = !userServer ? "noserver" : isGoogle(userServer) ? "update" : "noserver"; return false; }
   try {
-    const d = await callServer(base, "world", 30000);
+    const d = await callServer(base, "world", 20000);
     traffic.world = rowsToMap(d.a, "world");
     traffic.worldAt = Date.now(); traffic.worldErr = ""; traffic.worldAuth = d.auth; traffic.worldFails = 0;
     traffic.version++;
@@ -1945,7 +1984,10 @@ async function updateRegion(maxCircles = 6) {
       for (const l of lists) for (const [k, v] of acListToMap(l, Date.now())) m.set(k, v);
     }
     if (seq !== traffic.regionSeq) return true;
-    traffic.region = m; traffic.regionAt = Date.now(); traffic.regionErr = ""; traffic.version++;
+    const now = Date.now(), merged = new Map(traffic.region);
+    for (const [k, v] of m) merged.set(k, v);
+    for (const [k, v] of merged) if (now - v.t > 150000) merged.delete(k); // fuera los que llevan 2,5 min sin datos
+    traffic.region = merged; traffic.regionAt = now; traffic.regionErr = ""; traffic.version++;
     return true;
   } catch (e) {
     if (seq === traffic.regionSeq) traffic.regionErr = errText(e);
@@ -1966,14 +2008,15 @@ async function loadTraffic() {
   const regional = map.getZoom() >= REGIONAL_ZOOM, now = Date.now();
   const jobs = [];
   if (!regional && now - traffic.worldAt > WORLD_INTERVAL - 2000 && now > traffic.worldRetryAt) jobs.push(updateWorld());
-  if (regional) jobs.push(updateRegion());
-  let ok = (await Promise.all(jobs)).every(Boolean);
-  // Sin vista mundial (servidor antiguo u OpenSky sin cupo): al menos la zona que estás mirando
-  if (!regional && traffic.worldErr && Date.now() - traffic.regionAt > REGION_INTERVAL) ok = (await updateRegion(8)) && ok;
+  // Lo que tienes en pantalla se pide siempre a la vez (aparece en 1-2 s aunque OpenSky tarde o falle);
+  // con el zoom alejado y la foto mundial funcionando basta con refrescarlo cada 30 s
+  const worldOk = Date.now() - traffic.worldAt < 90000;
+  if (regional || !worldOk || now - traffic.regionAt > 30000) jobs.push(updateRegion(regional ? 6 : worldOk ? 6 : 10));
+  const ok = (await Promise.all(jobs)).some(Boolean);
   if (!state.traffic) return;
   setStatus(ok || !!traffic.drawn.length);
   requestDraw();
-  state.trafficTimer = setTimeout(loadTraffic, regional ? REGION_INTERVAL : 10000);
+  state.trafficTimer = setTimeout(loadTraffic, regional ? REGION_INTERVAL : Date.now() - traffic.worldAt < 90000 ? 10000 : 15000);
 }
 
 // Lista combinada y ordenada por prioridad (estable entre actualizaciones para que no parpadee)
@@ -2074,7 +2117,8 @@ function drawTraffic() {
   const b = map.getBounds().pad(0.04);
   const n = b.getNorth(), s = b.getSouth(), w = b.getWest(), e = b.getEast();
   // Rejilla de reparto: con el zoom alejado se ve un avión por celda; al acercarte, todos
-  const cell = z >= 10 ? 0 : z >= 8 ? 13 : z >= 4 ? 15 : 13;
+  const cell = 0; // todos los aviones a cualquier zoom, como en los radares de vuelos
+
   const px = z < 3 ? 10 : z < 5 ? 12 : z < 7 ? 14 : z < 9 ? 17 : z < 11 ? 20 : 22;
   const F = filterSpec();
   const showGround = z >= 11 || F.ground, now = Date.now(), occ = new Set();
@@ -2155,7 +2199,7 @@ function updateHud() {
   if (!regional) {
     if (traffic.worldErr === "update") hint = "Actualiza tu servidor en Ajustes para ver todo el mundo";
     else if (traffic.worldErr === "noserver") hint = "Configura tu servidor en Ajustes para ver el tráfico mundial";
-    else if (traffic.worldErr) hint = `OpenSky no responde (${traffic.worldErr}): solo veo la zona central. Acércate para ver todo el tráfico de la zona`;
+    else if (traffic.worldErr) hint = `OpenSky (tráfico mundial) no responde ahora: muestro la zona que miras con adsb.lol`;
     else if (!traffic.worldAt) hint = "Cargando el tráfico mundial…";
   } else if (traffic.regionErr && !shown) hint = `Sin datos de la zona (${traffic.regionErr})`;
   const F = filterSpec();
@@ -2399,6 +2443,7 @@ function renderAirport() {
     </div>
     <button class="icon-btn" id="btnClose" title="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
+  <div class="section" style="padding-bottom:0"><button class="btn ghost" id="btnFinderFrom" style="width:100%">Buscar vuelos desde ${esc(ap.iata)}</button></div>
   <div class="section">
     <div class="section-title">Ahora mismo</div>
     <div class="stats">
@@ -2425,11 +2470,341 @@ function renderAirport() {
   on("btnClose", closePanel);
   on("btnAdbSetup", () => openSetup("adb"));
   on("btnBoardLoad", () => loadBoard());
+  on("btnFinderFrom", () => openFinder({ from: ap }));
   on("btnBoardRefresh", () => loadBoard(true));
   on("tabDep", () => { state.board.tab = "dep"; renderAirport(); });
   on("tabArr", () => { state.board.tab = "arr"; renderAirport(); });
   document.querySelectorAll(".brow").forEach(el => el.onclick = () => { const n = el.dataset.num; if (n) { $("#q").value = n; search(n); } });
 }
+
+/* ===================== Buscar vuelos por origen, destino y aerolínea ===================== */
+const AIRLINE_NAMES = [
+  ["IB","IBE","Iberia"],["I2","IBS","Iberia Express"],["YW","ANE","Air Nostrum (Iberia Regional)"],["NT","IBB","Binter Canarias"],["UX","AEA","Air Europa"],
+  ["VY","VLG","Vueling"],["V7","VOE","Volotea"],["PM","CNF","Canaryfly"],["PU","PUE","Plus Ultra"],["E9","EVE","Iberojet"],["EB","PLM","Wamos Air"],["2W","WLF","World2fly"],
+  ["FR","RYR","Ryanair"],["RK","RUK","Ryanair UK"],["U2","EZY","easyJet"],["EC","EJU","easyJet Europe"],["DS","EZS","easyJet Switzerland"],["BA","BAW","British Airways"],
+  ["VS","VIR","Virgin Atlantic"],["LS","EXS","Jet2"],["BY","TOM","TUI Airways"],["X3","TUI","TUIfly"],["AF","AFR","Air France"],["TO","TVF","Transavia France"],["KL","KLM","KLM"],
+  ["HV","TRA","Transavia"],["LH","DLH","Lufthansa"],["EW","EWG","Eurowings"],["DE","CFG","Condor"],["4Y","OCN","Discover Airlines"],["EN","DLA","Air Dolomiti"],
+  ["LX","SWR","Swiss"],["WK","EDW","Edelweiss"],["2L","OAW","Helvetic Airways"],["OS","AUA","Austrian Airlines"],["SN","BEL","Brussels Airlines"],["LG","LGL","Luxair"],
+  ["AZ","ITY","ITA Airways"],["TP","TAP","TAP Air Portugal"],["S4","RZO","Azores Airlines"],["EI","EIN","Aer Lingus"],["W6","WZZ","Wizz Air"],["W4","WMT","Wizz Air Malta"],
+  ["LO","LOT","LOT Polish Airlines"],["SK","SAS","SAS"],["AY","FIN","Finnair"],["DY","NOZ","Norwegian"],["D8","NSZ","Norwegian Air Sweden"],["A3","AEE","Aegean Airlines"],
+  ["OA","OAL","Olympic Air"],["FI","ICE","Icelandair"],["OU","CTN","Croatia Airlines"],["JU","ASL","Air Serbia"],["RO","ROT","TAROM"],["OK","CSA","Czech Airlines"],
+  ["QS","TVS","Smartwings"],["BT","BTI","airBaltic"],["KM","AMC","KM Malta Airlines"],["TK","THY","Turkish Airlines"],["PC","PGT","Pegasus"],["SU","AFL","Aeroflot"],
+  ["AT","RAM","Royal Air Maroc"],["3O","MAC","Air Arabia Maroc"],["AH","DAH","Air Algérie"],["TU","TAR","Tunisair"],["BJ","LBT","Nouvelair"],["MS","MSR","EgyptAir"],
+  ["ET","ETH","Ethiopian Airlines"],["KQ","KQA","Kenya Airways"],["SA","SAA","South African Airways"],["EK","UAE","Emirates"],["QR","QTR","Qatar Airways"],["EY","ETD","Etihad Airways"],
+  ["SV","SVA","Saudia"],["RJ","RJA","Royal Jordanian"],["ME","MEA","Middle East Airlines"],["GF","GFA","Gulf Air"],["WY","OMA","Oman Air"],["FZ","FDB","flydubai"],["G9","ABY","Air Arabia"],
+  ["AA","AAL","American Airlines"],["DL","DAL","Delta Air Lines"],["UA","UAL","United Airlines"],["WN","SWA","Southwest Airlines"],["B6","JBU","JetBlue"],["AS","ASA","Alaska Airlines"],
+  ["NK","NKS","Spirit Airlines"],["F9","FFT","Frontier Airlines"],["HA","HAL","Hawaiian Airlines"],["AC","ACA","Air Canada"],["WS","WJA","WestJet"],["AM","AMX","Aeroméxico"],
+  ["Y4","VOI","Volaris"],["AV","AVA","Avianca"],["LA","LAN","LATAM Airlines"],["JJ","TAM","LATAM Brasil"],["G3","GLO","GOL"],["AD","AZU","Azul"],["AR","ARG","Aerolíneas Argentinas"],
+  ["CM","CMP","Copa Airlines"],["H2","SKU","Sky Airline"],["SQ","SIA","Singapore Airlines"],["CX","CPA","Cathay Pacific"],["NH","ANA","ANA All Nippon Airways"],["JL","JAL","Japan Airlines"],
+  ["KE","KAL","Korean Air"],["OZ","AAR","Asiana Airlines"],["CA","CCA","Air China"],["MU","CES","China Eastern"],["CZ","CSN","China Southern"],["HU","CHH","Hainan Airlines"],
+  ["QF","QFA","Qantas"],["VA","VOZ","Virgin Australia"],["JQ","JST","Jetstar"],["NZ","ANZ","Air New Zealand"],["AI","AIC","Air India"],["6E","IGO","IndiGo"],["TG","THA","Thai Airways"],
+  ["MH","MAS","Malaysia Airlines"],["GA","GIA","Garuda Indonesia"],["PR","PAL","Philippine Airlines"],["BR","EVA","EVA Air"],["CI","CAL","China Airlines"],["VN","HVN","Vietnam Airlines"],
+  ["VJ","VJC","VietJet Air"],["AK","AXM","AirAsia"],["TR","TGW","Scoot"],["FX","FDX","FedEx"],["5X","UPS","UPS Airlines"],["QY","BCS","DHL (European Air Transport)"],["CV","CLX","Cargolux"],
+];
+const AIRLINE_LIST = AIRLINE_NAMES.map(([iata, icao, name]) => ({ iata, icao, name }));
+function searchAirlines(text, max = 6) {
+  const q = fold(text).trim(), Q = q.toUpperCase();
+  if (!q) return [];
+  const out = AIRLINE_LIST.filter(a => a.iata === Q || a.icao === Q);
+  for (const a of AIRLINE_LIST) if (!out.includes(a) && fold(a.name).startsWith(q)) out.push(a);
+  for (const a of AIRLINE_LIST) if (!out.includes(a) && fold(a.name).includes(q)) out.push(a);
+  return out.slice(0, max);
+}
+function resolveAirline(text) {
+  const t = String(text || "").trim(); if (!t) return null;
+  const hit = searchAirlines(t, 1)[0]; if (hit) return hit;
+  const Q = t.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (Q.length === 2 && AIRLINES[Q]) return { iata: Q, icao: AIRLINES[Q], name: Q };
+  if (/^[A-Z]{3}$/.test(Q)) return { iata: "", icao: Q, name: Q };
+  return null;
+}
+function resolveAirport(text) {
+  const t = String(text || "").trim(); if (!t) return null;
+  const m = t.toUpperCase().match(/^([A-Z]{3,4})\b/);
+  if (m && airportByCode(m[1])) return airportByCode(m[1]);
+  return searchAirports(t, 1)[0] || null;
+}
+const apLabel = ap => `${ap.iata} · ${ap.city || ap.name}`;
+const alLabel = al => al.iata ? `${al.name} (${al.iata})` : al.name;
+
+const finder = { from: null, to: null, airline: null, fromText: "", toText: "", airlineText: "", results: null, status: "idle", err: "", note: "" };
+
+function openFinder({ from = null } = {}) {
+  ++state.token; stopTracking(); hideSuggest();
+  if (from) { finder.from = from; finder.fromText = apLabel(from); finder.results = null; finder.status = "idle"; }
+  history.replaceState(null, "", location.pathname + location.search);
+  renderFinder(); openPanel();
+  if (!coarsePointer && !finder.fromText) setTimeout(() => { const el = $("#fdFrom"); if (el) el.focus(); }, 350);
+}
+
+function renderFinder() {
+  $("#panelBody").innerHTML = `
+  <div class="flight-head">
+    <div class="ap-badge"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></div>
+    <div class="fh-main"><div class="fh-number" style="font-size:20px;line-height:1.2">Buscar vuelos</div><div class="fh-airline">Por origen, destino y aerolínea</div></div>
+    <button class="icon-btn" id="btnClose" title="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="section fd-form">
+    <div class="fd-pair">
+      <div class="fd-stack">
+        <div class="fd-field"><label for="fdFrom">Origen</label><input id="fdFrom" autocomplete="off" spellcheck="false" placeholder="Ciudad, aeropuerto o código" value="${esc(finder.fromText)}" /><div class="fd-sug" id="fdFromSug"></div></div>
+        <div class="fd-field"><label for="fdTo">Destino</label><input id="fdTo" autocomplete="off" spellcheck="false" placeholder="Ciudad, aeropuerto o código" value="${esc(finder.toText)}" /><div class="fd-sug" id="fdToSug"></div></div>
+      </div>
+      <button class="icon-btn fd-swap" id="fdSwap" title="Intercambiar origen y destino"><svg viewBox="0 0 24 24"><path d="M7 4v16M7 4 4 7M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/></svg></button>
+    </div>
+    <div class="fd-field"><label for="fdAirline">Aerolínea <span>(opcional)</span></label><input id="fdAirline" autocomplete="off" spellcheck="false" placeholder="Iberia, Vueling, UX, RYR…" value="${esc(finder.airlineText)}" /><div class="fd-sug" id="fdAirlineSug"></div></div>
+    <button class="btn fd-go" id="fdGo">Buscar vuelos</button>
+    <div class="sched-foot">${adbKey ? "Vuelos de las últimas 3 horas y las próximas 9 (AeroDataBox, 1 consulta por búsqueda, se guarda 10 min) y los que están en el aire ahora." : "Sin la clave de AeroDataBox solo puedo encontrar los vuelos que están en el aire ahora. Actívala en Ajustes para ver también los programados, con horarios y retrasos."}</div>
+  </div>
+  <div class="section" id="fdResults"></div>`;
+  const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
+  on("btnClose", closePanel);
+  on("fdGo", () => runFinder());
+  on("fdSwap", () => {
+    [finder.from, finder.to] = [finder.to, finder.from];
+    [finder.fromText, finder.toText] = [$("#fdTo").value, $("#fdFrom").value];
+    $("#fdFrom").value = finder.fromText; $("#fdTo").value = finder.toText;
+  });
+  wireFinderField("fdFrom", "from");
+  wireFinderField("fdTo", "to");
+  wireFinderField("fdAirline", "airline");
+  renderFinderResults();
+}
+
+function wireFinderField(id, kind) {
+  const input = $("#" + id), box = $("#" + id + "Sug");
+  let opts = [], idx = -1;
+  const show = () => {
+    const t = input.value.trim();
+    opts = t.length < 2 ? [] : kind === "airline" ? searchAirlines(t, 6) : searchAirports(t, 6);
+    idx = -1;
+    if (!opts.length) { box.classList.remove("show"); return; }
+    box.innerHTML = opts.map((o, i) => kind === "airline"
+      ? `<div class="sg" data-i="${i}"><span class="sg-main"><b>${esc(o.name)}</b><small>${esc([o.iata, o.icao].filter(Boolean).join(" · "))}</small></span></div>`
+      : `<div class="sg" data-i="${i}"><span class="sg-main"><b>${esc(o.iata)}</b> ${esc(o.city || "")}<small>${esc(o.name)}</small></span></div>`).join("");
+    box.classList.add("show");
+  };
+  const choose = o => {
+    if (kind === "airline") { finder.airline = o; finder.airlineText = input.value = alLabel(o); }
+    else { finder[kind] = o; finder[kind + "Text"] = input.value = apLabel(o); }
+    box.classList.remove("show");
+  };
+  input.addEventListener("input", () => { finder[kind] = null; finder[kind + "Text"] = input.value; show(); });
+  input.addEventListener("focus", () => { if (input.value.trim().length >= 2 && !finder[kind]) show(); });
+  input.addEventListener("blur", () => setTimeout(() => box.classList.remove("show"), 180));
+  input.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (!opts.length) return;
+      e.preventDefault(); idx = (idx + (e.key === "ArrowDown" ? 1 : -1) + opts.length) % opts.length;
+      box.querySelectorAll(".sg").forEach((el, i) => el.classList.toggle("on", i === idx));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (box.classList.contains("show") && opts.length) choose(opts[Math.max(0, idx)]);
+      else runFinder();
+    } else if (e.key === "Escape") box.classList.remove("show");
+  });
+  box.addEventListener("mousedown", e => { const el = e.target.closest(".sg"); if (el) { e.preventDefault(); choose(opts[+el.dataset.i]); } });
+}
+
+const adbAirport = ap => ap && { iata: ap.iata, icao: ap.icao, name: ap.name, shortName: ap.city, municipalityName: ap.city, countryCode: ap.cc, location: { lat: ap.lat, lon: ap.lon } };
+function withLoc(a) {
+  if (!a) return null;
+  if (a.location && a.location.lat != null) return a;
+  const k = airportByCode(String(a.iata || "").toUpperCase()) || airportByCode(String(a.icao || "").toUpperCase());
+  return k ? Object.assign({}, adbAirport(k), a, { location: { lat: k.lat, lon: k.lon }, municipalityName: a.municipalityName || k.city }) : a;
+}
+function routeFromAdb(dep, arr, airline, number, cs) {
+  const o = aptFromAdb(withLoc(dep)), d = aptFromAdb(withLoc(arr));
+  if (!o || !d) return null;
+  return { origin: o, destination: d, airline: airline && airline.name ? { name: airline.name, iata: airline.iata, icao: airline.icao } : null,
+    callsign_iata: number || null, callsign_icao: cs || null };
+}
+function airlineMatches(al, number, want) {
+  if (!want) return true;
+  al = al || {};
+  if (want.icao && al.icao === want.icao) return true;
+  if (want.iata && (al.iata === want.iata || String(number || "").replace(/\s+/g, "").startsWith(want.iata))) return true;
+  return !!(want.name && al.name && fold(al.name).includes(fold(want.name)));
+}
+
+// 1) Con AeroDataBox: panel de salidas (o llegadas) del aeropuerto, filtrado
+async function boardRows(from, to, airline) {
+  const ap = from || to, dir = from ? "Departure" : "Arrival", key = `fids:${ap.iata}:${dir}`;
+  let raw;
+  const hit = cacheGet(key);
+  if (hit) raw = hit.data;
+  else {
+    raw = await adbFetch(`/flights/airports/iata/${ap.iata}?offsetMinutes=-180&durationMinutes=720&direction=${dir}&withLeg=true&withCancelled=true&withCodeshared=false&withCargo=false&withPrivate=false&withLocation=false`);
+    cachePut(key, raw);
+  }
+  const list = (raw && (dir === "Departure" ? raw.departures : raw.arrivals)) || [];
+  const rows = [];
+  for (const f0 of list) {
+    // AeroDataBox omite el aeropuerto consultado; lo completamos
+    const mv = f0.movement;
+    const depM = f0.departure || (dir === "Departure" ? mv : { airport: mv && mv.airport });
+    const arrM = f0.arrival || (dir === "Arrival" ? mv : { airport: mv && mv.airport });
+    const depAp = (depM && depM.airport) || (dir === "Departure" ? adbAirport(ap) : null);
+    const arrAp = (arrM && arrM.airport) || (dir === "Arrival" ? adbAirport(ap) : null);
+    if (from && to && !(arrAp && (arrAp.iata === to.iata || (arrAp.icao && arrAp.icao === to.icao)))) continue;
+    if (!airlineMatches(f0.airline, f0.number, airline)) continue;
+    const f = Object.assign({}, f0, {
+      departure: Object.assign({}, depM || {}, { airport: withLoc(depAp) }),
+      arrival: Object.assign({}, arrM || {}, { airport: withLoc(arrAp) }),
+    });
+    const nf = normFlight(f), cs = String(nf.callSign || "").replace(/\s+/g, "").toUpperCase();
+    rows.push({ number: nf.number, cs, airlineName: (nf.airline && nf.airline.name) || "", dep: nf.dep, arr: nf.arr, status: nf.status, flight: nf,
+      hex: nf.aircraft && nf.aircraft.modeS, route: routeFromAdb(nf.dep.airport, nf.arr.airport, nf.airline, nf.number, cs), live: null, src: "adb" });
+  }
+  // Los que están volando: buscamos su posición en directo
+  const active = rows.filter(r => ["EnRoute", "Departed", "Approaching"].includes(r.status) || (r.dep && r.dep.runway && r.status !== "Arrived")).slice(0, 12);
+  await Promise.all(active.map(async r => {
+    try {
+      let ac = r.hex ? pickBest(await adsb("hex", r.hex)) : null;
+      if (!ac && r.cs) ac = pickBest(await adsb("callsign", r.cs));
+      if (ac) r.live = acListToMap([ac], Date.now()).values().next().value;
+    } catch {}
+  }));
+  return rows;
+}
+
+// 2) Aviones en el aire ahora (sin horarios): ruta verificada con la posición y la base de rutas
+function liveRow(a, r) {
+  const num = r && r.callsign_iata && /^[A-Z0-9]{2}\d{1,4}[A-Z]?$/.test(r.callsign_iata) && !/^[A-Z0-9]{2}\d+[A-Z]{2}$/.test(r.callsign_iata) ? r.callsign_iata : null;
+  return { number: num && /\d$/.test(num) ? num : null, cs: a.cs, airlineName: (r && r.airline && r.airline.name) || "", route: r, live: a, status: "EnRoute", dep: null, arr: null, src: "live" };
+}
+async function liveNearAirport(ap, dir, airline, token) {
+  const pool = new Map();
+  for (const m of [traffic.world, traffic.region]) for (const [k, v] of m) pool.set(k, v);
+  try {
+    const base = await googleServer(4);
+    if (base) { const d = await callServer(base, `multi/${ap.lat.toFixed(3)},${ap.lon.toFixed(3)},250`, 30000); for (const [k, v] of rowsToMap(d.a, "adsb", d.t || Date.now() / 1000)) pool.set(k, v); }
+    else { const l = await adsb("point", ap.lat.toFixed(3), ap.lon.toFixed(3), 250); for (const [k, v] of acListToMap(l, Date.now())) pool.set(k, v); }
+  } catch {}
+  if (token !== state.token) return [];
+  const P = [ap.lat, ap.lon], now = Date.now(), cands = [];
+  for (const a of pool.values()) {
+    if (!a.cs || a.alt === -1 || now - a.t > 5 * 60000) continue;
+    if (airline && airline.icao && !a.cs.startsWith(airline.icao)) continue;
+    const pos = predict(a, now), dist = haversine(pos, P);
+    if (dist > 470) continue;
+    if (a.trk != null) {
+      const away = bearingDeg(P, pos), toAp = bearingDeg(pos, P);
+      const diff = (x, y) => Math.abs((((x - y) % 360) + 540) % 360 - 180);
+      if (dir === "dep" && dist > 15 && diff(a.trk, away) > 75) continue;
+      if (dir === "arr" && dist > 15 && diff(a.trk, toAp) > 75) continue;
+    }
+    cands.push({ a, dist });
+  }
+  cands.sort((x, y) => x.dist - y.dist);
+  const top = cands.slice(0, 14);
+  const routes = await Promise.all(top.map(c => routeInfo(c.a.cs).catch(() => null)));
+  const isAp = x => x && (x.iata_code === ap.iata || (ap.icao && x.icao_code === ap.icao));
+  return top.map((c, i) => ({ c, r: routes[i] }))
+    .filter(({ c, r }) => r && (dir === "dep" ? isAp(r.origin) : isAp(r.destination)) && routePlausible(r, itemToAc(c.a)))
+    .map(({ c, r }) => liveRow(c.a, r));
+}
+async function liveForAirline(airline, token) {
+  const c = map.getCenter(), now = Date.now(), cands = [];
+  for (const m of [traffic.world, traffic.region]) for (const a of m.values()) {
+    if (!a.cs || !a.cs.startsWith(airline.icao) || a.alt === -1 || now - a.t > 5 * 60000) continue;
+    if (!cands.some(x => x.a.hex === a.hex)) cands.push({ a, dist: haversine(predict(a, now), [c.lat, c.lng]) });
+  }
+  cands.sort((x, y) => x.dist - y.dist);
+  const top = cands.slice(0, 15);
+  const routes = await Promise.all(top.map(x => routeInfo(x.a.cs).catch(() => null)));
+  if (token !== state.token) return [];
+  return top.map((x, i) => liveRow(x.a, routes[i] && routePlausible(routes[i], itemToAc(x.a)) ? routes[i] : null));
+}
+
+async function runFinder() {
+  const fromT = ($("#fdFrom") || {}).value || "", toT = ($("#fdTo") || {}).value || "", alT = ($("#fdAirline") || {}).value || "";
+  finder.fromText = fromT; finder.toText = toT; finder.airlineText = alT;
+  const from = finder.from || resolveAirport(fromT), to = finder.to || resolveAirport(toT), airline = finder.airline || resolveAirline(alT);
+  finder.from = from; finder.to = to; finder.airline = airline;
+  if (from && $("#fdFrom")) $("#fdFrom").value = finder.fromText = apLabel(from);
+  if (to && $("#fdTo")) $("#fdTo").value = finder.toText = apLabel(to);
+  if (airline && $("#fdAirline")) $("#fdAirline").value = finder.airlineText = alLabel(airline);
+  const bad = (fromT.trim() && !from) ? "No encuentro el aeropuerto de origen." : (toT.trim() && !to) ? "No encuentro el aeropuerto de destino." : (alT.trim() && !airline) ? "No reconozco la aerolínea: prueba con su nombre o su código (IB, IBE…)." : "";
+  if (bad || (!from && !to && !airline)) { finder.status = "error"; finder.err = bad || "Escribe al menos un origen, un destino o una aerolínea."; renderFinderResults(); return; }
+  const token = state.token;
+  finder.status = "loading"; finder.note = ""; renderFinderResults();
+  try {
+    let rows = [];
+    if (adbKey && (from || to)) {
+      try { rows = await boardRows(from, to, airline); }
+      catch (e) { finder.note = `No se han podido cargar los horarios (${errText(e)}); muestro solo los vuelos en el aire.`; }
+    }
+    if (token !== state.token) return;
+    // Vuelos en el aire que no estén ya en la lista
+    let live = [];
+    if (from && to) {
+      const route = { origin: aptFromAdb(adbAirport(from)), destination: aptFromAdb(adbAirport(to)), airline: airline ? { name: airline.name, iata: airline.iata, icao: airline.icao } : null, callsign_iata: null, callsign_icao: null };
+      const m = await matchOnRoute(route, [], token, airline ? 12 : 20);
+      live = m ? m.items.map(x => liveRow(x.a, Object.assign({}, x.r, { origin: route.origin, destination: route.destination }))) : [];
+    } else if (from || to) live = await liveNearAirport(from || to, from ? "dep" : "arr", airline, token);
+    else live = await liveForAirline(airline, token);
+    if (token !== state.token) return;
+    for (const l of live) {
+      const same = rows.find(r => (r.cs && r.cs === l.cs) || (r.live && r.live.hex === l.live.hex) || (r.hex && r.hex === l.live.hex));
+      if (same) { if (!same.live) same.live = l.live; } else rows.push(l);
+    }
+    const tDep = r => parseT(r.dep && r.dep.sched && r.dep.sched.utc) || 0;
+    rows.sort((a, b) => (a.src === "live") - (b.src === "live") || tDep(a) - tDep(b));
+    finder.results = rows; finder.status = "ok";
+  } catch (e) {
+    if (token !== state.token) return;
+    finder.status = "error"; finder.err = `No se ha podido buscar: ${errText(e)}.`;
+  }
+  renderFinderResults();
+}
+
+function finderRow(r, i) {
+  const now = Date.now();
+  const st = r.dep && localParts(r.dep.sched && r.dep.sched.local), rv = r.dep && localParts(r.dep.revised && r.dep.revised.local);
+  const dDep = r.dep && delayInfo(r.dep), dArr = r.arr && delayInfo(r.arr);
+  const [stTxt, stCls] = SCHED_STATUS[r.status] || SCHED_STATUS.Unknown;
+  const cls = { go: "ok-t", warn: "warn-t", bad: "bad-t", info: "early-t", neutral: "" }[stCls] || "";
+  const o = r.route && r.route.origin, d = r.route && r.route.destination;
+  // Hora de llegada: la de los horarios o, si solo está en el aire, calculada con su velocidad
+  let arrTxt = "";
+  const arrT = r.arr && (localParts(r.arr.revised && r.arr.revised.local) || localParts(r.arr.sched && r.arr.sched.local));
+  if (arrT) arrTxt = `llega ${arrT.time}${dArr && dArr.cls !== "ok" ? ` (${dArr.txt})` : ""}`;
+  else if (r.live && d && r.live.gs > 60) {
+    const km = haversine(predict(r.live, now), [d.latitude, d.longitude]);
+    arrTxt = `llega ~${new Date(now + (km / (Math.max(r.live.gs, km > 150 ? 430 : 0) * 1.852)) * 3600000 + Math.min(12, km / 25) * 60000).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`;
+  }
+  const [av, au] = r.live ? fmtAlt(r.live.alt === -1 ? null : r.live.alt) : ["", ""];
+  const delayTxt = dDep && dDep.cls !== "ok" && r.status !== "Arrived" ? `<small class="${dDep.cls}-t">${dDep.txt}</small>` : "";
+  return `<div class="frow" data-i="${i}">
+    <div class="ft">${st ? `${st.time}${rv && rv.time !== st.time ? `<small class="${dDep ? dDep.cls + "-t" : ""}">${rv.time}</small>` : ""}` : `<svg viewBox="0 0 24 24"><path d="${PLANE_PATH}"/></svg>`}</div>
+    <div class="fm"><b>${esc(r.number || r.cs || "")}</b>${r.airlineName ? ` <span class="al">· ${esc(r.airlineName)}</span>` : ""}
+      <small>${o && d ? `${esc(o.iata_code || o.icao_code)} → ${esc(d.iata_code || d.icao_code)}` : "Ruta desconocida"}${arrTxt ? ` · ${esc(arrTxt)}` : ""}</small>
+      ${r.live ? `<small>${esc([r.number && r.cs && r.cs !== r.number ? r.cs : "", av ? `${av} ${au}` : "", r.live.type].filter(Boolean).join(" · "))}</small>` : ""}</div>
+    <div class="fs">${r.src === "live" ? `<span class="ok-t" style="font-size:12px;font-weight:700">En el aire</span>` : `<span class="${cls}" style="font-size:12px;font-weight:700">${esc(stTxt)}</span>${delayTxt}`}${r.live && r.src !== "live" ? `<span class="air">● en el aire</span>` : ""}</div>
+  </div>`;
+}
+function renderFinderResults() {
+  const box = $("#fdResults"); if (!box) return;
+  if (finder.status === "loading") { box.innerHTML = `<div class="sc loading"><div class="spinner"></div>Buscando vuelos…</div>`; return; }
+  if (finder.status === "error") { box.innerHTML = `<div class="fd-err">${esc(finder.err)}</div>`; return; }
+  if (!finder.results) { box.innerHTML = ""; return; }
+  const n = finder.results.length;
+  box.innerHTML = `<div class="section-title">${n ? `${n} ${n === 1 ? "vuelo" : "vuelos"}` : "Sin resultados"}</div>
+    ${finder.note ? `<div class="sc-empty">${esc(finder.note)}</div>` : ""}
+    ${n ? finder.results.map(finderRow).join("") : `<div class="sc-empty">No encuentro vuelos con esos datos${adbKey ? " en estas horas" : " en el aire ahora mismo"}.${adbKey ? "" : " Con la clave de AeroDataBox también verías los programados."}</div>`}
+    ${n ? `<div class="sched-foot" style="margin-top:8px">Hora local de salida · toca un vuelo para ver su trayectoria, llegada y retraso</div>` : ""}`;
+  box.querySelectorAll(".frow").forEach(el => el.onclick = () => openResult(finder.results[+el.dataset.i]));
+}
+function openResult(r) {
+  if (r.flight && r.number) cachePut(`number:${r.number}`, [r.flight]); // así el vuelo abre sin gastar otra consulta
+  ++state.token; stopTracking(); hideSuggest();
+  const q = r.number || r.cs;
+  $("#q").value = q; addRecent(q);
+  if (r.live) startTracking(itemToAc(r.live), q, r.route, { alias: true, schedule: adbKey && r.number ? undefined : false });
+  else showRouteOnly(q, r.route);
+}
+$("#btnFinder").onclick = () => openFinder();
 
 /* ===================== Controles ===================== */
 function syncControls() {

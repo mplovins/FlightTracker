@@ -10,6 +10,8 @@ App web (`index.html`) para ver el tráfico aéreo de todo el mundo y seguir vue
 
 Atajos: `/` para buscar, `Esc` para cerrar. Puedes compartir un vuelo o un aeropuerto con el enlace `…/FlightTracker/#IB3166` o `…/FlightTracker/#MAD`.
 
+**Buscar vuelos por origen, destino y aerolínea.** Debajo del buscador, "Buscar vuelos por origen, destino o aerolínea" abre un formulario con sugerencias. Con la clave de AeroDataBox muestra los vuelos de las últimas 3 horas y las próximas 9 con su estado y retraso (1 consulta por búsqueda); sin clave, los que están en el aire ahora, con su ruta comprobada. Al tocar uno se abre con su trayectoria, llegada estimada y retraso, y se puede volver a la lista.
+
 **Vuelos con otro indicativo.** Muchas aerolíneas (Air Europa, Ryanair, Vueling…) vuelan con un indicativo de control aéreo distinto del número de vuelo (por ejemplo UX6097 puede volar como `AEA29LN`). Skyline lo empareja así:
 
 1. Con la clave de AeroDataBox: los horarios dan el indicativo real y el transpondedor del avión, también cuando está en la puerta.
