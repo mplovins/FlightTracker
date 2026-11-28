@@ -879,6 +879,24 @@ $("#searchForm").addEventListener("submit", e => {
 });
 
 // ---- Encontrar el avión que opera un vuelo aunque emita otro indicativo ----
+// ¿Encaja la ruta (origen → destino) con la posición y el rumbo del avión? La base de rutas por indicativo
+// a veces está desactualizada (el mismo indicativo se reutiliza en otra ruta).
+function routePlausible(route, ac) {
+  if (!route || !route.origin || !route.destination || !ac || ac.lat == null) return true;
+  const O = [route.origin.latitude, route.origin.longitude], D = [route.destination.latitude, route.destination.longitude];
+  const P = [ac.lat, ac.lon], total = Math.max(1, haversine(O, D)), dO = haversine(P, O), dD = haversine(P, D);
+  if (ac.alt_baro === "ground") return dO < 30 || dD < 30;
+  const { xt, at } = crossTrack(P, O, D), f = at / total;
+  if (xt > Math.max(150, total * 0.25)) return false;
+  if (f < -0.15 || f > 1.15) return false;
+  const trk = ac.track ?? ac.true_heading;
+  if (trk != null && dO > 60 && dD > 80 && f < 0.9) {
+    const diff = Math.abs((((trk - bearingDeg(P, D)) % 360) + 540) % 360 - 180);
+    if (diff > 100) return false; // vuela alejándose del destino
+  }
+  return true;
+}
+
 const validFlightNum = v => /^[A-Z0-9]{2}\d{1,4}[A-Z]?$/.test(v || "") && !/^[A-Z]{3}\d/.test(v || "");
 async function findByAlias(q, route, tried, token) {
   aliasAlts = [];
@@ -974,7 +992,7 @@ function stopTracking() {
   clearTimeout(state.schedTimer);
   Object.assign(state, { hex: null, callsign: null, route: null, aircraft: null, ac: null, trail: [], misses: 0,
     sched: null, schedStatus: null, schedErr: "", schedAt: 0, schedBusy: false, track: null, samples: [], trackNote: "",
-    airport: null, board: null, alts: [] });
+    airport: null, board: null, alts: [], routeRejected: null });
   routeLayer.clearLayers();
   mainMarker = flownLine = remainLine = null;
   aptMarkers = []; trailLayers = [];
@@ -988,7 +1006,9 @@ async function startTracking(ac, query, route, opts = {}) {
   state.callsign = (ac.flight || "").trim() || query;
   state.query = query;
   state.follow = true;
-  state.route = route;
+  // La ruta se comprueba antes de dibujar nada: si no encaja con el avión, no se pinta
+  state.routeRejected = route && !routePlausible(route, ac) ? route : null;
+  state.route = state.routeRejected ? null : route;
   state.alts = opts.alts || [];
   history.replaceState(null, "", "#" + encodeURIComponent(query));
   ingest(ac);
@@ -997,17 +1017,21 @@ async function startTracking(ac, query, route, opts = {}) {
   map.flyTo([ac.lat, ac.lon], Math.max(map.getZoom(), 7), { duration: 1.2 });
 
   const keepRoute = route && (route.callsign_icao === state.callsign || opts.alias);
-  const [r, a] = await Promise.all([
+  let [r, a] = await Promise.all([
     keepRoute ? route : routeInfo(state.callsign).then(x => x || route),
     aircraftInfo(state.hex),
   ]);
   if (token !== state.token) return;
+  state.routeRejected = null;
+  if (r && !routePlausible(r, state.ac)) { state.routeRejected = r; r = null; }
   state.route = r; state.aircraft = a;
   drawRoute(); renderPanel(); fitFlight();
   loop();
   loadTrack();
-  // Horarios: automáticos en las búsquedas; bajo demanda al tocar un avión del mapa (ahorra cupo)
-  if (opts.schedule === false) { state.schedStatus = adbKey ? "idle" : "nokey"; renderPanel(); }
+  // Horarios: automáticos en las búsquedas; al tocar un avión del mapa, solo si hace falta para saber su ruta
+  // (ruta desconocida o que no encaja) y parece un vuelo comercial; si no, bajo demanda para ahorrar cupo
+  const needRoute = !r && /^[A-Z]{3}\d/.test(state.callsign || "");
+  if (opts.schedule === false && !(adbKey && needRoute)) { state.schedStatus = adbKey ? "idle" : "nokey"; renderPanel(); }
   else lookupSchedule();
 }
 
@@ -1122,7 +1146,11 @@ function drawRoute() {
   drawRouteLines();
 }
 function drawRouteLines() {
-  const ap = airports(); if (!ap) return;
+  const ap = airports();
+  if (!ap) { // sin ruta (o descartada): fuera las líneas que hubiera
+    if (remainLine) { routeLayer.removeLayer(remainLine); routeLayer.removeLayer(flownLine); remainLine = flownLine = null; }
+    return;
+  }
   const cur = state.ac ? [state.ac.lat, state.ac.lon] : null;
   let flown, remain;
   if (cur) {
@@ -1496,6 +1524,12 @@ function renderPanel() {
     <button class="icon-btn" id="btnClose" title="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>`;
 
+  if (state.routeRejected && !state.route) {
+    const rr = state.routeRejected;
+    html += `<div class="section"><div class="notice show" style="margin:0">La base de rutas indica <b>${esc(rr.origin.iata_code || rr.origin.icao_code)} → ${esc(rr.destination.iata_code || rr.destination.icao_code)}</b> para este indicativo, pero no encaja con la posición y el rumbo del avión, así que no la muestro.${
+      adbKey ? (state.schedStatus === "loading" ? " Buscando la ruta real en los horarios…" : state.sched ? "" : " No hay horarios de este vuelo para saber su ruta real.")
+             : " Activa AeroDataBox en Ajustes para ver la ruta real de cada vuelo."}</div></div>`;
+  }
   if (state.alts && state.alts.length) {
     html += `<div class="section"><div class="notice show" style="margin:0">Hay ${state.alts.length + 1} aviones de la aerolínea en esta ruta ahora mismo y he elegido el más probable. Si no es este, prueba con:
       <div class="sc-pills">${state.alts.map((x, i) => `<span class="pill" style="cursor:pointer" data-alt="${i}"><b>${esc(x.cs)}</b></span>`).join("")}</div></div></div>`;
@@ -1706,7 +1740,13 @@ const profile = (() => {
     const ticks = [0, top / 2, top];
     const grid = ticks.map(v => `<line x1="${PAD_L}" x2="${W - PAD_R}" y1="${sy(v)}" y2="${sy(v)}" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
       <text class="pf-ax" x="${PAD_L - 6}" y="${sy(v) + 3}" text-anchor="end">${nf0.format(v)}</text>`).join("");
-    const xt = [x0, (x0 + x1) / 2, x1].map((t, i) => `<text class="pf-ax" x="${sx(t)}" y="${H - 4}" text-anchor="${i === 0 ? "start" : i === 2 ? "end" : "middle"}">${fmtT(t)}</text>`).join("");
+    let lastLbl = "";
+    const xt = [x0, (x0 + x1) / 2, x1].map((t, i) => {
+      const lbl = fmtT(t);
+      if (lbl === lastLbl) return ""; // con pocos minutos de datos no repetimos la misma hora
+      lastLbl = lbl;
+      return `<text class="pf-ax" x="${sx(t)}" y="${H - 4}" text-anchor="${i === 0 ? "start" : i === 2 ? "end" : "middle"}">${lbl}</text>`;
+    }).join("");
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     svg.setAttribute("height", H);
     svg.innerHTML = `${grid}${xt}
@@ -1877,21 +1917,24 @@ async function updateWorld() {
   try {
     const d = await callServer(base, "world", 30000);
     traffic.world = rowsToMap(d.a, "world");
-    traffic.worldAt = Date.now(); traffic.worldErr = ""; traffic.worldAuth = d.auth;
+    traffic.worldAt = Date.now(); traffic.worldErr = ""; traffic.worldAuth = d.auth; traffic.worldFails = 0;
     traffic.version++;
     return true;
   } catch (e) {
-    traffic.worldErr = errText(e); traffic.worldRetryAt = Date.now() + 90000;
+    // OpenSky a veces no responde: reintentamos cada vez más espaciado (1,5 · 3 · 6 · 10 min)
+    traffic.worldFails = (traffic.worldFails || 0) + 1;
+    traffic.worldErr = errText(e);
+    traffic.worldRetryAt = Date.now() + [90, 180, 360, 600][Math.min(3, traffic.worldFails - 1)] * 1000;
     return false;
   }
 }
-async function updateRegion() {
+async function updateRegion(maxCircles = 6) {
   const seq = ++traffic.regionSeq;
   const base = await v4Server();
   try {
     let m;
     if (base) {
-      const circles = coverCircles(6);
+      const circles = coverCircles(maxCircles);
       const d = await callServer(base, "multi/" + circles.map(c => c.join(",")).join(";"), 30000);
       m = rowsToMap(d.a, "adsb", d.t || Date.now() / 1000);
     } else {
@@ -1926,7 +1969,7 @@ async function loadTraffic() {
   if (regional) jobs.push(updateRegion());
   let ok = (await Promise.all(jobs)).every(Boolean);
   // Sin vista mundial (servidor antiguo u OpenSky sin cupo): al menos la zona que estás mirando
-  if (!regional && traffic.worldErr && Date.now() - traffic.regionAt > REGION_INTERVAL) ok = (await updateRegion()) && ok;
+  if (!regional && traffic.worldErr && Date.now() - traffic.regionAt > REGION_INTERVAL) ok = (await updateRegion(8)) && ok;
   if (!state.traffic) return;
   setStatus(ok || !!traffic.drawn.length);
   requestDraw();
@@ -2112,7 +2155,7 @@ function updateHud() {
   if (!regional) {
     if (traffic.worldErr === "update") hint = "Actualiza tu servidor en Ajustes para ver todo el mundo";
     else if (traffic.worldErr === "noserver") hint = "Configura tu servidor en Ajustes para ver el tráfico mundial";
-    else if (traffic.worldErr) hint = `Vista mundial no disponible (${traffic.worldErr}). Acércate para ver la zona`;
+    else if (traffic.worldErr) hint = `OpenSky no responde (${traffic.worldErr}): solo veo la zona central. Acércate para ver todo el tráfico de la zona`;
     else if (!traffic.worldAt) hint = "Cargando el tráfico mundial…";
   } else if (traffic.regionErr && !shown) hint = `Sin datos de la zona (${traffic.regionErr})`;
   const F = filterSpec();
@@ -2204,10 +2247,10 @@ function drawAirportsLayer(g, dpr, z, size, center, n, s, w, e) {
     const lon = ap.lon + 360 * Math.round((center.lng - ap.lon) / 360);
     if (lon < w || lon > e) continue;
     const p = map.latLngToContainerPoint([ap.lat, lon]);
-    const r = ap.size === 2 ? 3.5 : 2.6;
+    const r = z < 7 ? 2.4 : ap.size === 2 ? 3.5 : 2.6;
     g.beginPath(); g.arc(p.x, p.y, r, 0, Math.PI * 2);
     g.fillStyle = "rgba(11,16,32,.9)"; g.fill();
-    g.lineWidth = 1.6; g.strokeStyle = ap.size === 2 ? "rgba(124,156,255,.95)" : "rgba(124,156,255,.6)"; g.stroke();
+    g.lineWidth = z < 7 ? 1.2 : 1.6; g.strokeStyle = z < 7 ? "rgba(124,156,255,.55)" : ap.size === 2 ? "rgba(124,156,255,.95)" : "rgba(124,156,255,.6)"; g.stroke();
     apDrawn.push({ x: p.x, y: p.y, ap });
     if (z >= (ap.size === 2 ? 6 : 8)) {
       const k = ((p.x / 46) | 0) * 8192 + ((p.y / 16) | 0);

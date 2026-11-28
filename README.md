@@ -15,6 +15,8 @@ Atajos: `/` para buscar, `Esc` para cerrar. Puedes compartir un vuelo o un aerop
 1. Con la clave de AeroDataBox: los horarios dan el indicativo real y el transpondedor del avión, también cuando está en la puerta.
 2. Sin clave: busca aviones de la misma aerolínea sobre la ruta del vuelo y confirma que su ruta coincide. Si hay varios, elige el más probable y ofrece los demás en el panel.
 
+**Rutas comprobadas.** La base de rutas por indicativo (adsbdb) a veces está desactualizada. Antes de dibujar una ruta, Skyline comprueba que encaja con la posición y el rumbo del avión; si no, no la muestra y, con la clave de AeroDataBox, pide la ruta real del vuelo.
+
 ## Qué muestra
 
 - **Mapa de tráfico**: todos los aviones en vuelo, coloreados por altitud y repartidos según el zoom, que se mueven de forma continua entre actualizaciones.
