@@ -1,0 +1,59 @@
+{
+  "level": 3,
+  "use": "personal",
+  "core": "a qué hora aterriza el vuelo, cuánto falta, si va en hora o con retraso, de dónde viene y adónde llega, y su número de vuelo",
+  "asked": "",
+  "theme": false,
+  "build": "flight",
+  "things": ["panel de llegadas", "tarjeta de embarque", "cartel de recogida en llegadas", "pista de aterrizaje", "ruta en arco del avión", "reloj de la terminal"],
+  "ideas": [
+    {
+      "name": "Panel de llegadas",
+      "body": "una fila del panel de llegadas: fondo casi negro, cifras ámbar, estado en verde o ámbar",
+      "holds": "la hora de aterrizaje en grandes cifras ámbar, el estado como palabra de color, el origen y el vuelo como columnas del panel",
+      "detail": "sin solapas, brillos ni marco",
+      "own": true,
+      "ground": "#0C0D10, #1B1D22, #FFB020, #3DDC84, #F4F1E8; oscuro igual #0C0D10",
+      "type": "default",
+      "rows": "hora, vuelo, origen y estado como una fila del panel",
+      "fit": 5,
+      "calm": false
+    },
+    {
+      "name": "Ruta en arco",
+      "body": "un arco punteado del aeropuerto de salida al de llegada con el avión en su punto, sobre azul noche",
+      "holds": "la posición del avión en el arco es lo recorrido; la hora de llegada y lo que falta debajo",
+      "detail": "sin mapa ni nubes",
+      "own": false,
+      "ground": "#0F1C3F, #1D2F5E, #8EC9FF, #FFFFFF; oscuro igual #0F1C3F",
+      "type": "rounded",
+      "rows": "códigos de aeropuerto en cada extremo del arco",
+      "fit": 4,
+      "calm": false
+    },
+    {
+      "name": "Tarjeta de embarque",
+      "body": "una tarjeta blanca con línea de perforación y un talón",
+      "holds": "los códigos de origen y destino en grande; en el talón la hora de llegada y el estado",
+      "detail": "sin código de barras ni logotipos",
+      "own": false,
+      "ground": "#FFFFFF, #F1F3F7, #2457F5, #121318; oscuro #17191F",
+      "type": "default",
+      "rows": "pares etiqueta y valor como en la tarjeta",
+      "fit": 3,
+      "calm": false
+    },
+    {
+      "name": "Tarjeta tranquila",
+      "body": "tarjeta blanca, tinta negra y texto gris, un solo color para la barra de progreso y el estado",
+      "holds": "la hora de aterrizaje grande, el estado en color, la barra de progreso del vuelo",
+      "detail": "sin dibujos",
+      "own": false,
+      "ground": "#FFFFFF, #F2F3F5, #1E6BFF, #111215; oscuro #16171B",
+      "type": "default",
+      "rows": "etiqueta gris y valor en tinta",
+      "fit": 4,
+      "calm": true
+    }
+  ]
+}
